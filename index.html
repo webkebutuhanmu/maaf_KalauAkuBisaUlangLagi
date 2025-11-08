@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andai Bisa Ulang Lagi ⏳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Lora", serif;
+      overflow: hidden;
+      background: #0f172a;
+      color: #f3f4f6;
+    }
+    .font-title {
+      font-family: "Spectral", serif;
+    }
+
+    /* Background blur lembut dengan efek zoom */
+    .memory-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      filter: blur(10px) brightness(0.4) grayscale(40%);
+      transform: scale(1.1);
+      transition: all 2s ease;
+      z-index: 0;
+    }
+    .memory-bg.active {
+      filter: blur(4px) brightness(0.6) grayscale(20%);
+      transform: scale(1);
+    }
+
+    /* Kontainer kartu */
+    .content-card {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 1rem;
+      padding: 3.5rem;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      animation: fadeUp 1.3s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide efek */
+    .slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 1.3s ease, transform 1.3s ease;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 5;
+    }
+
+    #slidesContainer {
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* Efek air mata */
+    .tear-drop-icon {
+      display: inline-block;
+      position: relative;
+      animation: heart-pulse 2s infinite;
+    }
+    @keyframes heart-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .tear-drop-icon::after {
+      content: "";
+      position: absolute;
+      top: 65px; right: 0px;
+      width: 10px; height: 10px;
+      background-color: #60a5fa;
+      border-radius: 50%;
+      opacity: 0;
+      animation: tear-fall 3s ease-out infinite;
+    }
+    @keyframes tear-fall {
+      0% { transform: translateY(-10px); opacity: 0; }
+      10% { opacity: 1; }
+      70% { transform: translateY(25px); opacity: 1; }
+      100% { transform: translateY(40px); opacity: 0; }
+    }
+
+    /* Mesin tik */
+    #typingText::after {
+      content: '|';
+      animation: blink 0.7s infinite;
+      display: inline-block;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Partikel hati kecil */
+    .heart {
+      position: fixed;
+      font-size: 1.2rem;
+      animation: floatUp 3s linear infinite;
+      opacity: 0.8;
+      pointer-events: none;
+      z-index: 50;
+    }
+    @keyframes floatUp {
+      from { transform: translateY(0) scale(1); opacity: 1; }
+      to { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="memory-bg" id="memoryBg"></div>
+
+  <audio id="apologySong" loop>
+    <source src="https://www.dropbox.com/scl/fi/y2cob4z8ssr22v62sz1tx/musik_sedih.mp3?rlkey=xabhrsfybgkxfrh1xk5j6lvvp&st=6p4s6yia&raw=1" type="audio/mpeg" />
+  </audio>
+
+  <!-- Splash -->
+  <div id="splashScreen" class="relative z-20 flex flex-col items-center justify-center w-screen h-screen text-center p-4">
+    <h1 class="font-title text-6xl md:text-8xl mb-4 drop-shadow-lg text-yellow-300 animate-bounce">Andai Saja...</h1>
+    <p class="text-xl md:text-2xl mb-10 text-gray-300">Aku menulis ini sambil melihat ke belakang, ke hari itu.</p>
+    <button id="startButton" class="bg-yellow-500 text-gray-900 font-extrabold py-4 px-10 rounded-full shadow-2xl transition-all hover:scale-110 active:scale-95">
+      Buka Hati Saya 💛
+    </button>
+  </div>
+
+  <!-- Slides -->
+  <div id="slidesContainer" class="hidden relative z-10">
+
+    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="0">
+      <div class="content-card max-w-2xl">
+        <h1 class="font-title text-7xl md:text-8xl text-yellow-400 mb-6">Kalau Aku Bisa Ulang Lagi...</h1>
+        <p id="typingText" class="text-xl md:text-2xl mb-8 leading-relaxed text-gray-300 min-h-[100px]"></p>
+        <button class="next-btn bg-yellow-500 text-gray-900 font-bold py-3 px-8 rounded-full shadow-xl hover:bg-yellow-600 transition">Mundur Sebentar...</button>
+      </div>
+    </section>
+
+    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="1">
+      <div class="content-card max-w-xl">
+        <div class="tear-drop-icon text-8xl mb-6">😔</div>
+        <h2 class="font-title text-5xl md:text-6xl mb-6 text-gray-100">Kesalahan Fatal</h2>
+        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+          Saat itu, aku harusnya lebih diam. Aku harusnya lebih mendengarkan. Aku harusnya... lebih mencintaimu.
+          <br/><br/>*Aku nggak bisa berhenti membayangkan detik-detik saat aku membuatmu kecewa.*
+        </p>
+        <button class="next-btn bg-gray-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-gray-700 transition">Lanjut Refleksi...</button>
+      </div>
+    </section>
+
+    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="2">
+      <div class="content-card max-w-xl">
+        <h2 class="font-title text-5xl md:text-6xl mb-6 text-indigo-400">Kamu Lebih Dari Segalanya</h2>
+        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+          Aku nggak pernah sadar betapa berharganya senyum dan tawamu sampai aku melihatnya hilang karenaku.
+          <br/><br/>*Aku sangat merindukan kita yang dulu. Itu yang paling menyakitkan.*
+        </p>
+        <button class="next-btn bg-indigo-500 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-indigo-600 transition">Janji untuk Masa Depan...</button>
+      </div>
+    </section>
+
+    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="3">
+      <div class="content-card max-w-xl">
+        <div class="tear-drop-icon text-8xl mb-6">🥺</div>
+        <h2 class="font-title text-5xl md:text-6xl mb-6 text-purple-400">Kesempatan Kedua</h2>
+        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+          Mungkin aku nggak bisa kembali ke masa lalu, tapi aku janji, aku akan menggunakan setiap detik masa depan untuk menebusnya.
+          <br/><br/>*Tolong... jangan biarkan penyesalan ini menjadi akhir dari kita.*
+        </p>
+        <button class="next-btn bg-purple-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-purple-700 transition">Pesan Terakhir ➜</button>
+      </div>
+    </section>
+
+    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="4">
+      <div class="content-card max-w-xl">
+        <h2 class="font-title text-5xl md:text-6xl mb-6 text-yellow-400">Mau Memulai Lagi?</h2>
+        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+          Aku nggak akan memaksa. Tapi jika kamu sudah siap, aku ada di sini menunggumu.
+          <br/><br/><strong>PENTING:</strong> Pesan ini adalah balasan darimu untukku.
+        </p>
+        <a id="shareWAClick" href="#"
+          class="bg-green-500 text-white font-bold py-4 px-10 rounded-full shadow-lg hover:bg-green-600 transition text-xl">
+          Kirim Pesan Balasanmu 💬
+        </a>
+        <p class="text-xs mt-3 text-gray-400">Setelah klik, kamu akan diminta memilih kontak (di WhatsApp).</p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    const startBtn = document.getElementById("startButton");
+    const splash = document.getElementById("splashScreen");
+    const slidesContainer = document.getElementById("slidesContainer");
+    const song = document.getElementById("apologySong");
+    const memoryBg = document.getElementById("memoryBg");
+    const shareWAClick = document.getElementById("shareWAClick");
+    let currentSlideIndex = 0;
+
+    const message = "Aku tahu aku nggak bisa memutar waktu kembali, tapi kalau aku bisa, aku akan mengubah momen saat aku melukai hatimu. Aku menyesal. Setiap detik penyesalan ini terasa pahit. Tolong biarkan aku merefleksikan semua ini di hadapanmu. 💔";
+    let index = 0;
+
+    function typeWriter() {
+      const el = document.getElementById("typingText");
+      if (index < message.length) {
+        el.textContent += message.charAt(index++);
+        setTimeout(typeWriter, 55);
+      }
+    }
+
+    function showSlide(n) {
+      if (n >= slides.length) return;
+      slides[currentSlideIndex]?.classList.remove("active");
+      slides[n].classList.add("active");
+      currentSlideIndex = n;
+      if (n === 0) typeWriter();
+    }
+
+    startBtn.addEventListener("click", () => {
+      splash.classList.add("hidden");
+      slidesContainer.classList.remove("hidden");
+      memoryBg.classList.add("active");
+      showSlide(0);
+      song.play().catch(() => {});
+    });
+
+    document.querySelectorAll(".next-btn").forEach((btn, i) => {
+      btn.addEventListener("click", () => showSlide(i + 1));
+    });
+
+    // Partikel hati
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = "💖";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (2 + Math.random() * 3) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 3000);
+    }
+
+    setInterval(createHeart, 700);
+
+    // WhatsApp Share Fix
+    const finalMessage = "Aku sudah membaca semua pesanmu. Aku masih kecewa, tapi aku menghargai semua usahamu. Aku mau kita bicara.";
+    const encodedMessage = encodeURIComponent(finalMessage);
+
+    shareWAClick.addEventListener("click", (e) => {
+      e.preventDefault();
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const shareLink = isMobile
+        ? `https://api.whatsapp.com/send?text=${encodedMessage}`
+        : `https://web.whatsapp.com/send?text=${encodedMessage}`;
+      window.open(shareLink, "_blank");
+      setTimeout(() => alert("Jika WhatsApp tidak terbuka, silakan kirim pesan ini secara manual ❤️"), 1500);
+    });
+  </script>
+</body>
+</html>
