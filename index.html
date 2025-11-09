@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Andai Bisa Ulang Lagi ⏳</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet" />
@@ -12,6 +12,7 @@
       overflow: hidden;
       background: #0f172a;
       color: #f3f4f6;
+      -webkit-overflow-scrolling: touch;
     }
     .font-title {
       font-family: "Spectral", serif;
@@ -25,25 +26,61 @@
       background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?fit=crop&w=1920&q=80');
       background-size: cover;
       background-position: center;
-      filter: blur(10px) brightness(0.4) grayscale(40%);
+      filter: blur(8px) brightness(0.4) grayscale(40%);
       transform: scale(1.1);
       transition: all 2s ease;
       z-index: 0;
     }
     .memory-bg.active {
-      filter: blur(4px) brightness(0.6) grayscale(20%);
+      filter: blur(3px) brightness(0.6) grayscale(20%);
       transform: scale(1);
     }
+    
+    @media (max-width: 768px) {
+      .memory-bg {
+        filter: blur(6px) brightness(0.35) grayscale(50%);
+        background-position: center center;
+      }
+      .memory-bg.active {
+        filter: blur(2px) brightness(0.5) grayscale(30%);
+      }
+    }
 
-    /* Kontainer kartu */
+    /* Kontainer kartu dengan background transparan */
     .content-card {
-      background: rgba(17, 24, 39, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      border: none;
       border-radius: 1rem;
-      padding: 3.5rem;
+      padding: 2.5rem 1.5rem;
       text-align: center;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
       animation: fadeUp 1.3s ease both;
+      max-height: 90vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    @media (min-width: 768px) {
+      .content-card {
+        padding: 3.5rem;
+        max-height: none;
+        overflow-y: visible;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .content-card {
+        padding: 1.5rem 1rem;
+      }
+    }
+
+    /* Text dengan shadow untuk keterbacaan */
+    .content-card h1,
+    .content-card h2,
+    .content-card p {
+      text-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.9),
+        0 4px 16px rgba(0, 0, 0, 0.7),
+        0 0 20px rgba(0, 0, 0, 0.5);
     }
 
     @keyframes fadeUp {
@@ -59,6 +96,7 @@
       opacity: 0;
       transform: scale(0.97);
       transition: opacity 1.3s ease, transform 1.3s ease;
+      padding: 1rem;
     }
     .slide.active {
       opacity: 1;
@@ -77,7 +115,15 @@
       display: inline-block;
       position: relative;
       animation: heart-pulse 2s infinite;
+      font-size: 4rem;
     }
+    
+    @media (min-width: 768px) {
+      .tear-drop-icon {
+        font-size: 5rem;
+      }
+    }
+    
     @keyframes heart-pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.05); }
@@ -125,6 +171,37 @@
       from { transform: translateY(0) scale(1); opacity: 1; }
       to { transform: translateY(-100vh) scale(1.5); opacity: 0; }
     }
+    
+    /* Button styles */
+    button, a {
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    button:active, a:active {
+      transform: scale(0.96);
+    }
+    
+    /* Mobile typography */
+    @media (max-width: 640px) {
+      .title-main {
+        font-size: 2.5rem !important;
+        line-height: 1.1;
+      }
+      .title-secondary {
+        font-size: 2rem !important;
+        line-height: 1.2;
+      }
+      .text-content {
+        font-size: 1rem !important;
+        line-height: 1.6;
+      }
+      .subtitle {
+        font-size: 1.125rem !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -136,10 +213,14 @@
   </audio>
 
   <!-- Splash -->
-  <div id="splashScreen" class="relative z-20 flex flex-col items-center justify-center w-screen h-screen text-center p-4">
-    <h1 class="font-title text-6xl md:text-8xl mb-4 drop-shadow-lg text-yellow-300 animate-bounce">Andai Saja...</h1>
-    <p class="text-xl md:text-2xl mb-10 text-gray-300">Aku menulis ini sambil melihat ke belakang, ke hari itu.</p>
-    <button id="startButton" class="bg-yellow-500 text-gray-900 font-extrabold py-4 px-10 rounded-full shadow-2xl transition-all hover:scale-110 active:scale-95">
+  <div id="splashScreen" class="relative z-20 flex flex-col items-center justify-center w-screen h-screen text-center p-4 sm:p-6">
+    <h1 class="title-main font-title text-4xl sm:text-6xl md:text-8xl mb-3 sm:mb-4 drop-shadow-lg text-yellow-300 animate-bounce px-4" style="text-shadow: 0 4px 12px rgba(0,0,0,0.9)">
+      Andai Saja...
+    </h1>
+    <p class="subtitle text-lg sm:text-xl md:text-2xl mb-6 sm:mb-10 text-gray-200 px-4 max-w-2xl" style="text-shadow: 0 2px 8px rgba(0,0,0,0.9)">
+      Aku menulis ini sambil melihat ke belakang, ke hari itu.
+    </p>
+    <button id="startButton" class="bg-yellow-500 text-gray-900 font-extrabold py-3 px-8 sm:py-4 sm:px-10 rounded-full shadow-2xl transition-all hover:scale-110 active:scale-95 text-base sm:text-lg">
       Buka Hati Saya 💛
     </button>
   </div>
@@ -147,61 +228,81 @@
   <!-- Slides -->
   <div id="slidesContainer" class="hidden relative z-10">
 
-    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="0">
-      <div class="content-card max-w-2xl">
-        <h1 class="font-title text-7xl md:text-8xl text-yellow-400 mb-6">Kalau Aku Bisa Ulang Lagi...</h1>
-        <p id="typingText" class="text-xl md:text-2xl mb-8 leading-relaxed text-gray-300 min-h-[100px]"></p>
-        <button class="next-btn bg-yellow-500 text-gray-900 font-bold py-3 px-8 rounded-full shadow-xl hover:bg-yellow-600 transition">Mundur Sebentar...</button>
+    <section class="slide flex items-center justify-center" data-slide="0">
+      <div class="content-card w-full max-w-2xl">
+        <h1 class="title-main font-title text-5xl sm:text-7xl md:text-8xl text-yellow-400 mb-4 sm:mb-6">
+          Kalau Aku Bisa Ulang Lagi...
+        </h1>
+        <p id="typingText" class="text-content text-base sm:text-xl md:text-2xl mb-6 sm:mb-8 leading-relaxed text-gray-200 min-h-[80px] sm:min-h-[100px]"></p>
+        <button class="next-btn bg-yellow-500 text-gray-900 font-bold py-2.5 px-6 sm:py-3 sm:px-8 rounded-full shadow-xl hover:bg-yellow-600 transition text-sm sm:text-base">
+          Mundur Sebentar...
+        </button>
       </div>
     </section>
 
-    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="1">
-      <div class="content-card max-w-xl">
-        <div class="tear-drop-icon text-8xl mb-6">😔</div>
-        <h2 class="font-title text-5xl md:text-6xl mb-6 text-gray-100">Kesalahan Fatal</h2>
-        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+    <section class="slide flex items-center justify-center" data-slide="1">
+      <div class="content-card w-full max-w-xl">
+        <div class="tear-drop-icon mb-4 sm:mb-6">😔</div>
+        <h2 class="title-secondary font-title text-3xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 text-gray-100">
+          Kesalahan Fatal
+        </h2>
+        <p class="text-content text-base sm:text-lg md:text-xl mb-6 sm:mb-8 leading-relaxed text-gray-200">
           Saat itu, aku harusnya lebih diam. Aku harusnya lebih mendengarkan. Aku harusnya... lebih mencintaimu.
-          <br/><br/>*Aku nggak bisa berhenti membayangkan detik-detik saat aku membuatmu kecewa.*
+          <br/><br/><em>Aku nggak bisa berhenti membayangkan detik-detik saat aku membuatmu kecewa.</em>
         </p>
-        <button class="next-btn bg-gray-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-gray-700 transition">Lanjut Refleksi...</button>
+        <button class="next-btn bg-gray-600 text-white font-bold py-2 px-5 sm:py-2 sm:px-6 rounded-full shadow-lg hover:bg-gray-700 transition text-sm sm:text-base">
+          Lanjut Refleksi...
+        </button>
       </div>
     </section>
 
-    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="2">
-      <div class="content-card max-w-xl">
-        <h2 class="font-title text-5xl md:text-6xl mb-6 text-indigo-400">Kamu Lebih Dari Segalanya</h2>
-        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+    <section class="slide flex items-center justify-center" data-slide="2">
+      <div class="content-card w-full max-w-xl">
+        <h2 class="title-secondary font-title text-3xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 text-indigo-400">
+          Kamu Lebih Dari Segalanya
+        </h2>
+        <p class="text-content text-base sm:text-lg md:text-xl mb-6 sm:mb-8 leading-relaxed text-gray-200">
           Aku nggak pernah sadar betapa berharganya senyum dan tawamu sampai aku melihatnya hilang karenaku.
-          <br/><br/>*Aku sangat merindukan kita yang dulu. Itu yang paling menyakitkan.*
+          <br/><br/><em>Aku sangat merindukan kita yang dulu. Itu yang paling menyakitkan.</em>
         </p>
-        <button class="next-btn bg-indigo-500 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-indigo-600 transition">Janji untuk Masa Depan...</button>
+        <button class="next-btn bg-indigo-500 text-white font-bold py-2 px-5 sm:py-2 sm:px-6 rounded-full shadow-lg hover:bg-indigo-600 transition text-sm sm:text-base">
+          Janji untuk Masa Depan...
+        </button>
       </div>
     </section>
 
-    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="3">
-      <div class="content-card max-w-xl">
-        <div class="tear-drop-icon text-8xl mb-6">🥺</div>
-        <h2 class="font-title text-5xl md:text-6xl mb-6 text-purple-400">Kesempatan Kedua</h2>
-        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+    <section class="slide flex items-center justify-center" data-slide="3">
+      <div class="content-card w-full max-w-xl">
+        <div class="tear-drop-icon mb-4 sm:mb-6">🥺</div>
+        <h2 class="title-secondary font-title text-3xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 text-purple-400">
+          Kesempatan Kedua
+        </h2>
+        <p class="text-content text-base sm:text-lg md:text-xl mb-6 sm:mb-8 leading-relaxed text-gray-200">
           Mungkin aku nggak bisa kembali ke masa lalu, tapi aku janji, aku akan menggunakan setiap detik masa depan untuk menebusnya.
-          <br/><br/>*Tolong... jangan biarkan penyesalan ini menjadi akhir dari kita.*
+          <br/><br/><em>Tolong... jangan biarkan penyesalan ini menjadi akhir dari kita.</em>
         </p>
-        <button class="next-btn bg-purple-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-purple-700 transition">Pesan Terakhir ➜</button>
+        <button class="next-btn bg-purple-600 text-white font-bold py-2 px-5 sm:py-2 sm:px-6 rounded-full shadow-lg hover:bg-purple-700 transition text-sm sm:text-base">
+          Pesan Terakhir ➜
+        </button>
       </div>
     </section>
 
-    <section class="slide flex items-center justify-center p-6 md:p-12" data-slide="4">
-      <div class="content-card max-w-xl">
-        <h2 class="font-title text-5xl md:text-6xl mb-6 text-yellow-400">Mau Memulai Lagi?</h2>
-        <p class="text-lg md:text-xl mb-8 leading-relaxed text-gray-300">
+    <section class="slide flex items-center justify-center" data-slide="4">
+      <div class="content-card w-full max-w-xl">
+        <h2 class="title-secondary font-title text-3xl sm:text-5xl md:text-6xl mb-4 sm:mb-6 text-yellow-400">
+          Mau Memulai Lagi?
+        </h2>
+        <p class="text-content text-base sm:text-lg md:text-xl mb-6 sm:mb-8 leading-relaxed text-gray-200">
           Aku nggak akan memaksa. Tapi jika kamu sudah siap, aku ada di sini menunggumu.
           <br/><br/><strong>PENTING:</strong> Pesan ini adalah balasan darimu untukku.
         </p>
         <a id="shareWAClick" href="#"
-          class="bg-green-500 text-white font-bold py-4 px-10 rounded-full shadow-lg hover:bg-green-600 transition text-xl">
+          class="inline-block bg-green-500 text-white font-bold py-3 px-8 sm:py-4 sm:px-10 rounded-full shadow-lg hover:bg-green-600 transition text-base sm:text-xl">
           Kirim Pesan Balasanmu 💬
         </a>
-        <p class="text-xs mt-3 text-gray-400">Setelah klik, kamu akan diminta memilih kontak (di WhatsApp).</p>
+        <p class="text-xs mt-3 text-gray-300" style="text-shadow: 0 2px 6px rgba(0,0,0,0.9)">
+          Setelah klik, kamu akan diminta memilih kontak (di WhatsApp).
+        </p>
       </div>
     </section>
 
@@ -233,7 +334,11 @@
       slides[currentSlideIndex]?.classList.remove("active");
       slides[n].classList.add("active");
       currentSlideIndex = n;
-      if (n === 0) typeWriter();
+      if (n === 0) {
+        index = 0;
+        document.getElementById("typingText").textContent = "";
+        typeWriter();
+      }
     }
 
     startBtn.addEventListener("click", () => {
@@ -248,7 +353,7 @@
       btn.addEventListener("click", () => showSlide(i + 1));
     });
 
-    // Partikel hati
+    // Partikel hati (fewer on mobile)
     function createHeart() {
       const heart = document.createElement("div");
       heart.className = "heart";
@@ -259,7 +364,9 @@
       setTimeout(() => heart.remove(), 3000);
     }
 
-    setInterval(createHeart, 700);
+    const isMobile = window.innerWidth < 768;
+    const heartInterval = isMobile ? 1200 : 700;
+    setInterval(createHeart, heartInterval);
 
     // WhatsApp Share Fix
     const finalMessage = "Aku sudah membaca semua pesanmu. Aku masih kecewa, tapi aku menghargai semua usahamu. Aku mau kita bicara.";
@@ -267,13 +374,23 @@
 
     shareWAClick.addEventListener("click", (e) => {
       e.preventDefault();
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      const shareLink = isMobile
+      const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const shareLink = isMobileDevice
         ? `https://api.whatsapp.com/send?text=${encodedMessage}`
         : `https://web.whatsapp.com/send?text=${encodedMessage}`;
       window.open(shareLink, "_blank");
       setTimeout(() => alert("Jika WhatsApp tidak terbuka, silakan kirim pesan ini secara manual ❤️"), 1500);
     });
+
+    // Prevent double-tap zoom on iOS
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, false);
   </script>
 </body>
 </html>
